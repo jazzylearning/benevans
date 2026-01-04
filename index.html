@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benedict Evans Premium Column - Knowledge Explorer</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/dist/full.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .topic-card { transition: all 0.3s ease; }
+        .topic-card:hover { transform: translateY(-5px); box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+        .insight-item { border-left: 4px solid transparent; transition: all 0.2s ease; }
+        .insight-item:hover { border-left-color: #3b82f6; background: rgba(59, 130, 246, 0.05); }
+        .language-btn.active { background: #3b82f6; color: white; }
+        .detail-level { cursor: pointer; }
+        .detail-level:hover { background: rgba(59, 130, 246, 0.1); }
+        .category-icon { font-size: 2.5rem; }
+        .search-highlight { background: yellow; padding: 0 2px; }
+        .framework-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .collapse-content { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; }
+        .collapse-content.open { max-height: 2000px; }
+        .depth-1 { padding-left: 0; }
+        .depth-2 { padding-left: 1.5rem; }
+        .depth-3 { padding-left: 3rem; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeIn { animation: fadeIn 0.4s ease; }
+    </style>
+</head>
+<body class="bg-base-200 min-h-screen">
+    <!-- Language Selector -->
+    <div class="navbar bg-base-100 shadow-lg sticky top-0 z-50">
+        <div class="navbar-start">
+            <div class="dropdown">
+                <label tabindex="0" class="btn btn-ghost lg:hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
+                </label>
+                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52" id="mobile-categories"></ul>
+            </div>
+            <a class="btn btn-ghost normal-case text-xl">ð <span data-translate="title">Benedict Evans Explorer</span></a>
+        </div>
+        <div class="navbar-center hidden lg:flex">
+            <div class="btn-group" id="language-selector">
+                <button class="btn btn-sm language-btn active" data-lang="en">ð¬ð§ EN</button>
+                <button class="btn btn-sm language-btn" data-lang="de">ð©ðª DE</button>
+                <button class="btn btn-sm language-btn" data-lang="fr">ð«ð· FR</button>
+                <button class="btn btn-sm language-btn" data-lang="it">ð®ð¹ IT</button>
+                <button class="btn btn-sm language-btn" data-lang="es">ðªð¸ ES</button>
+            </div>
+        </div>
+        <div class="navbar-end">
+            <div class="form-control">
+                <input type="text" id="search-input" placeholder="Search..." class="input input-bordered w-24 md:w-auto" data-translate-placeholder="search">
+            </div>
+            <div class="dropdown dropdown-end ml-2">
+                <label tabindex="0" class="btn btn-ghost">
+                    <span data-translate="detail_level">Detail Level</span>
+                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </label>
+                <ul tabindex="0" class="menu dropdown-content z-[1] p-2 shadow bg-base-100 rounded-box w-52">
+                    <li><a class="detail-level" data-level="overview" data-translate="overview_only">Overview Only</a></li>
+                    <li><a class="detail-level" data-level="standard" data-translate="standard_detail">Standard Detail</a></li>
+                    <li><a class="detail-level" data-level="deep" data-translate="deep_dive">Deep Dive</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero bg-gradient-to-r from-blue-600 to-purple-700 text-white py-12">
+        <div class="hero-content text-center">
+            <div class="max-w-3xl">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4" data-translate="hero_title">Benedict Evans Premium Column</h1>
+                <p class="text-xl mb-2" data-translate="hero_subtitle">Knowledge Explorer</p>
+                <p class="text-lg opacity-80" data-translate="hero_desc">~140 documents | 2020-2025 | 6 Major Themes</p>
+                <div class="stats stats-vertical lg:stats-horizontal shadow mt-6 bg-white/10 backdrop-blur">
+                    <div class="stat">
+                        <div class="stat-title text-white/70" data-translate="stat_docs">Documents</div>
+                        <div class="stat-value">~140</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-title text-white/70" data-translate="stat_themes">Themes</div>
+                        <div class="stat-value">6</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-title text-white/70" data-translate="stat_insights">Key Insights</div>
+                        <div class="stat-value">75+</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Language Selector -->
+    <div class="lg:hidden flex justify-center gap-1 py-4 bg-base-100">
+        <button class="btn btn-xs language-btn active" data-lang="en">EN</button>
+        <button class="btn btn-xs language-btn" data-lang="de">DE</button>
+        <button class="btn btn-xs language-btn" data-lang="fr">FR</button>
+        <button class="btn btn-xs language-btn" data-lang="it">IT</button>
+        <button class="btn btn-xs language-btn" data-lang="es">ES</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Category Navigation -->
+        <div class="flex flex-wrap justify-center gap-2 mb-8" id="category-nav"></div>
+
+        <!-- Content Grid -->
+        <div id="content-container"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer footer-center p-10 bg-base-300 text-base-content">
+        <div>
+            <p data-translate="footer_text">Analysis of Benedict Evans Premium Column | ~140 Documents | 2020-2025</p>
+            <p class="text-sm opacity-60" data-translate="footer_generated">Generated: January 2026</p>
+        </div>
+    </footer>
+
+    <script>
+    // ===========================================
+    // TRANSLATIONS DATABASE
+    // ===========================================
+    const translations = {
+        en: {
+            title: "Benedict Evans Explorer",
+            hero_title: "Benedict Evans Premium Column",
+            hero_subtitle: "Knowledge Explorer",
+            hero_desc: "~140 documents | 2020-2025 | 6 Major Themes",
+            stat_docs: "Documents",
+            stat_themes: "Themes",
+            stat_insights: "Key Insights",
+            search: "Search...",
+            detail_level: "Detail Level",
+            overview_only: "Overview Only",
+            standard_detail: "Standard Detail",
+            deep_dive: "Deep Dive",
+            footer_text: "Analysis of Benedict Evans Premium Column | ~140 Documents | 2020-2025",
+            footer_generated: "Generated: January 2026",
+            core_thesis: "Core Thesis",
+            key_insights: "Key Insights",
+            key_documents: "Key Documents",
+            frameworks: "Frameworks & Concepts",
+            expand_all: "Expand All",
+            collapse_all: "Collapse All",
+            
+            // Categories
+            cat_ai: "AI & Machine Learning",
+            cat_platforms: "Tech Platforms",
+            cat_regulation: "Regulation & Antitrust",
+            cat_ecommerce: "Ecommerce & Retail",
+            cat_media: "Media & Content",
+            cat_vr: "VR/AR & Metaverse",
+            cat_frameworks: "Key Frameworks",
+            
+            // AI Section
+            ai_desc: "LLMs, Generative AI deployment, AGI debates, error rates, productization",
+            ai_thesis: "LLMs are probabilistic systems that excel at subjective tasks but fundamentally struggle with deterministic tasks requiring binary 'right' answers. The strategic value lies in finding use cases where the error rate doesn't matter.",
+            ai_insight_1_title: "The 'Infinite Interns' Framework",
+            ai_insight_1_summary: "AI functions like unlimited junior staff who can create/analyze but lack senior judgment.",
+            ai_insight_1_detail: "Humans must verify outputs; leverage comes from faster checking, not autonomous execution. Best fit: Marketing, software development (subjective or easily verifiable tasks). Poor fit: Tasks requiring 100% accuracy where user can't verify without doing the work.",
+            ai_insight_1_deep: "The framework suggests that AI's value proposition is fundamentally about labor economicsânot replacing human judgment but amplifying human verification capacity. Companies should measure AI ROI by 'verification leverage': how much faster can a human check AI output versus creating from scratch? Marketing copy that can be quickly scanned and refined offers high leverage. Legal discovery requiring expert verification of every citation offers low leverage. The strategic implication: deploy AI where verification is fast, not where tasks are hardest.",
+            
+            ai_insight_2_title: "Probabilistic vs. Deterministic Systems",
+            ai_insight_2_summary: "LLMs don't 'know' factsâthey statistically approximate what good answers look like.",
+            ai_insight_2_detail: "A model 10% less likely to be wrong is still '100% useless' for binary tasks. The 'Elevator Operator Test': Asking for specific 1980 census data demonstrates LLM limitations.",
+            ai_insight_2_deep: "This distinction is fundamental to AI deployment strategy. Probabilistic systems are appropriate for creative generation, summarization, and translation where multiple 'correct' answers exist. They fail catastrophically for tasks requiring deterministic retrievalâdatabase lookups, compliance checking, medical dosing. The architectural response: wrap probabilistic models in deterministic code ('blinkers and reins') or use agentic systems where the model controls deterministic tools via API calls.",
+            
+            ai_insight_3_title: "The Unbundling Thesis",
+            ai_insight_3_summary: "General-purpose chatbots are command-line technology demos, not products.",
+            ai_insight_3_detail: "Just as Excel was unbundled into SaaS tools (QuickBooks, Salesforce), ChatGPT will be unbundled into vertical applications. Prompts will become API parameters, not user-facing skills.",
+            ai_insight_3_deep: "The Excel analogy is instructive: in 1985, Excel could theoretically do anythingâaccounting, project management, CRM. But mass adoption required purpose-built software hiding spreadsheet complexity behind intuitive workflows. We're seeing the same pattern: ChatGPT can theoretically help with anything, but killer apps will be vertical tools (legal research, medical coding, customer service) where prompts are pre-engineered into buttons and workflows. The 'prompt engineer' job title will likely be as temporary as 'webmaster' was in the 1990s.",
+            
+            ai_insight_4_title: "The AI Bubble Dynamic",
+            ai_insight_4_summary: "Current AI climate mirrors 1997-1999 dotcom era with infrastructure over-investment.",
+            ai_insight_4_detail: "Smart actors 'swapping paper for hard assets' anticipating correction. Vendor financing structures (OpenAI, xAI) create circular revenue risks.",
+            ai_insight_4_deep: "Historical pattern: bubbles accompany real technological shifts. The internet was real in 1999; the business models mostly weren't. Similarly, generative AI capabilities are real, but current valuations assume adoption curves that may take 10-15 years, not 18 months. The infrastructure over-investment (chips, data centers) will benefit survivors post-crash, just as excess fiber capacity enabled YouTube and Netflix. Strategic advice: focus on owning hard assets (distribution, data, customer relationships) rather than model capabilities that are commoditizing.",
+            
+            ai_insight_5_title: "AI Product Strategy: Three Models",
+            ai_insight_5_summary: "The future of AI deployment: Generalized AI, Vertical Tools, or Invisible Features.",
+            ai_insight_5_detail: "Vertical tools (narrow domain with custom UI) show most promise. Features/APIs (invisible background improvements) may capture most value.",
+            ai_insight_5_deep: "Most successful AI deployments will likely be invisible to end usersâautocomplete improvements, spam filtering, recommendation refinement. The 'AI' branding may actually be counterproductive for mass-market adoption, creating expectations of perfection that probabilistic systems cannot meet. Companies should consider whether they're building 'AI products' (chatbots, assistants) or 'products improved by AI' (better search, faster support). The latter may be larger and more defensible.",
+            
+            // Platform Section  
+            platform_desc: "Apple, Google, Meta strategies, platform economics, data value, content moderation",
+            platform_thesis: "As software permeates every sector, technology transitions from differentiator to commodity. Strategic challenges revert to industry-specific questions rather than software engineering.",
+            
+            platform_insight_1_title: "Software Ate the WorldâNow What?",
+            platform_insight_1_summary: "We've passed the phase where software is eating retail. Success now depends on traditional metrics.",
+            platform_insight_1_detail: "Success depends on traditional metrics (margins, branding) not tech stack. The 'Seagull Consultant' effect: Tech flies in, makes noise, messes everything up, and flies out.",
+            platform_insight_1_deep: "In fully digitized industries (music, books, streaming), technology no longer provides competitive moat. Consumers switch platforms without losing content; battles are won on catalog, price, and convenienceâtraditional entertainment industry metrics. The implication for startups: 'tech-enabled X' is no longer a strategy. Everyone has apps. Differentiation requires genuine industry expertise and operational excellence, not code quality.",
+            
+            platform_insight_2_title: "Data is Sand, Not Oil",
+            platform_insight_2_summary: "Individual data points are worthless; value only exists in massive aggregates.",
+            platform_insight_2_detail: "Network effects create value through the 'mesh' of interactions, not raw databases. National 'data strategies' are as nonsensical as 'spreadsheet strategies.'",
+            platform_insight_2_deep: "The 'data as oil' metaphor fails because data is non-fungible. You cannot combine wind turbine telemetry with bus ticket swipes to create better AI. Value comes from specific, domain-relevant aggregates and the real-time flow of activity that generates them. Meta makes ~$0.99 of free cash flow per user per monthâdata has value only at billion-user scale with sophisticated monetization systems. 'Owning your data' is like owning one grain of sand from the beach used to make glass.",
+            
+            platform_insight_3_title: "Architecture vs. Policing for Content Moderation",
+            platform_insight_3_summary: "Content moderation is a dead endâredesign platforms to make abuse mechanically impossible.",
+            platform_insight_3_detail: "Like moving from open PCs to sandboxed mobile OSs. Remove features rather than police them (Instagram prevents link spam by not allowing links).",
+            platform_insight_3_deep: "Facebook's 30,000+ moderators represent the 'virus scanning' approach to securityânecessary but insufficient. The long-term solution is architectural: design systems where bad behavior is mechanically impossible rather than merely prohibited. Examples: Clubhouse reduced harassment by removing text replies; Instagram prevents link spam by limiting link functionality. The parallel to security: we solved PC malware not through better antivirus but by moving to sandboxed mobile environments. Social media needs similar architectural evolution.",
+            
+            // Regulation Section
+            regulation_desc: "DMA, App Store rules, market definitions, regulatory lag, AI ethics challenges",
+            regulation_thesis: "Effective tech policy requires complex, ongoing legislation managing trade-offs rather than blunt litigation or blanket bans.",
+            
+            regulation_insight_1_title: "The Market Definition Problem",
+            regulation_insight_1_summary: "Antitrust outcomes hinge entirely on how you define the market.",
+            regulation_insight_1_detail: "Amazon: 40% monopoly (US ecommerce) OR 10% player (total retail). Apple: 15% minority (global phones) OR 80% monopoly (US teenagers).",
+            regulation_insight_1_deep: "Market definition is fundamentally a political choice disguised as economic analysis. Companies and regulators have opposite incentives: firms want broad definitions (more competitors, smaller share), regulators want narrow definitions (fewer competitors, monopoly finding). The 'Field of Play' theory: real competition comes from companies changing the game entirely (Shopify enabling D2C vs. Amazon's marketplace) rather than direct clones (Bing vs. Google). Regulators struggle to account for orthogonal competition that doesn't fit traditional market frameworks.",
+            
+            regulation_insight_2_title: "The 'Cake-ism' Paradox",
+            regulation_insight_2_summary: "Regulators demand openness AND security simultaneouslyâa contradiction.",
+            regulation_insight_2_detail: "This allows Apple 'malicious compliance' that changes little in practice. System design is more complex than conduct rules.",
+            regulation_insight_2_deep: "The EU DMA attempts to force Apple to allow third-party app stores while maintaining security guarantees. This creates an impossible mandate: Apple can comply with the letter while defeating the spirit through friction (scare screens, fees, notarization requirements). The deeper issue: good security often requires closed systems. The iPhone's safety comes from limiting user freedom. Demanding both open competition and curated safety is like demanding both highway speed and pedestrian crossingsâthe goals conflict at fundamental architectural levels.",
+            
+            regulation_insight_3_title: "The 'SQL Regulator' Fallacy for AI",
+            regulation_insight_3_summary: "You cannot regulate a general-purpose technology uniformlyâdomain specificity required.",
+            regulation_insight_3_detail: "AI ethics in drug discovery differs entirely from AI ethics in social media. A single 'Department of AI' cannot possess necessary expertise.",
+            regulation_insight_3_deep: "The impulse to create omnibus 'AI Laws' repeats the mistake of trying to regulate 'electricity' or 'databases' as unified categories. Larry Tesler's definition: 'AI is whatever doesn't work yet; once it works it's just software.' We don't have 'spreadsheet regulators' for financial fraudâwe have securities law. We don't need 'AI regulators'âwe need existing domain regulators (FDA, SEC, FTC) to update their frameworks for AI-enabled products in their specific verticals. The UK Post Office scandal involved 1970s database technology; the failure was institutional, not technological.",
+            
+            // Ecommerce Section
+            ecommerce_desc: "Amazon economics, Shopify vs. marketplaces, COVID impact, retail advertising",
+            ecommerce_thesis: "Ecommerce is shifting from pure logistics to experience and curation. The internet acts as the densest city on earth, enabling unscalable retail to find global audiences.",
+            
+            ecommerce_insight_1_title: "COVID Step-Change Analysis",
+            ecommerce_insight_1_summary: "UK saw true step-change; US only jumped 2-3 quarters ahead of trend.",
+            ecommerce_insight_1_detail: "UK ecommerce penetration now 50% higher than US. Online grocery doubled and retained volume. Traditional retailers gained share vs. online-only.",
+            ecommerce_insight_1_deep: "The '10 years of growth in 3 months' narrative was largely false for the US. Strict UK lockdowns created a genuine behavioral reset; US ecommerce merely accelerated along existing trajectory. Key insight: the denominator effect distorts percentage statistics. Ecommerce 'share' can drop even as absolute sales grow if physical retail recovers faster. Strategic implication: US retail still has significant e-commerce runway; UK retailers face more existential digital pressure.",
+            
+            ecommerce_insight_2_title: "Amazon's 'Packet-Switched' Model",
+            ecommerce_insight_2_summary: "Amazon treats products as interchangeable logistics packets without understanding what they are.",
+            ecommerce_insight_2_detail: "Enables infinite scale but fails for nuanced categorization. Stephen King novels appearing in 'Children's Vaccination' lists due to keyword matching.",
+            ecommerce_insight_2_deep: "Amazon's genius and limitation are the same: products are standardized units defined by weight and size, not by meaning or context. This enables adding new categories without new infrastructure but creates absurd categorization errors. Amazon relies on supplier metadata designed for 1980s barcodes, not modern discovery. The next moonshot: understanding the 'payload.' If Amazon could comprehend what it sells, it could evolve from distributor to curator. This gap is Shopify's opportunity: enabling merchants to tell stories about products rather than just list specifications.",
+            
+            ecommerce_insight_3_title: "Shopify vs. Amazon: Asymmetric Competition",
+            ecommerce_insight_3_summary: "Shopify competes by changing the business model, not building a better marketplace.",
+            ecommerce_insight_3_detail: "D2C shift: merchants own customer relationships. 'Consumerization of Enterprise': Major corporations using Shopify to bypass legacy IT.",
+            ecommerce_insight_3_deep: "The pattern of orthogonal competition: Amazon centralizes discovery and trust; Shopify decentralizes them to individual brands. Both capture the same customer wallet, but antitrust lawyers struggle to define them as competitors because their models are so different. Shopify's $120B+ GMV demonstrates that 'competing with Amazon' doesn't mean building Amazonâit means solving 'selling things online' differently. Strategic insight: the next major platform likely won't look like any current platform; it will solve the same job-to-be-done through a radically different mechanism.",
+            
+            // Media Section
+            media_desc: "Streaming economics, news business models, newsletter economy, Twitter/X collapse",
+            media_thesis: "Technology is merely the entry wedge to disrupt media; once distribution shifts, success factors become industry-specific, and content loses its ability to create ecosystem lock-in.",
+            
+            media_insight_1_title: "News Economics: Unbundling, Not Theft",
+            media_insight_1_summary: "Newspaper decline caused by internet unbundling advertising and attention, not platform 'theft.'",
+            media_insight_1_detail: "'Link Tax' paradox: subsidizing traffic rewards tabloids, penalizes quality journalism. Subscription models create 'audience capture.'",
+            media_insight_1_deep: "The narrative that Google and Facebook 'stole' newspaper revenue misunderstands what happened. Classified ads moved to Craigslist and Indeed. CPG advertising moved to Amazon and retail media. Real estate ads moved to Zillow. The revenue didn't transfer to platformsâit fragmented into vertical-specific destinations or evaporated entirely as SMBs gained better targeting options. Forcing platforms to pay for links is a state subsidy disguised as competition law, and may perversely reward low-quality high-traffic content.",
+            
+            media_insight_2_title: "The Newsletter Economy Trap",
+            media_insight_2_summary: "Platforms must evolve from tools to discovery engines to justify their fees.",
+            media_insight_2_detail: "If Substack remains just a tool (like Mailchimp), creators will resent the 10% fee. Must solve audience acquisition.",
+            media_insight_2_deep: "The 'come for the tool, stay for the network' dynamic is playing out in newsletters. Early Substack adopters built audiences easily; the channel is now saturating. When competition spikes, platforms must introduce algorithmic discoveryâeffectively becoming gatekeepers while claiming creator empowerment. The tension: creators 'own' their email lists but depend on the platform for new subscribers. If the platform controls discovery, they effectively control the business regardless of database ownership. This is the fundamental tension of all creator platforms.",
+            
+            media_insight_3_title: "Twitter/X: Network Effects Squandered",
+            media_insight_3_summary: "A decade of stagnation, then chaos destroyed trust mechanisms.",
+            media_insight_3_detail: "Defeated by unbundling (Substack, Discord, LinkedIn), not clones. Paid 'Blue Tick' created perverse incentives rewarding trolls and scammers.",
+            media_insight_3_deep: "Twitter demonstrates that network effects protect against direct competitors but not orthogonal unbundlers. No 'Twitter clone' s쳮ded, but Substack captured professional publishing, Discord captured communities, LinkedIn captured professional networkingâeach taking a specific Twitter use case and building something better for it. Musk's changes accelerated decline by replacing stagnation with chaos: arbitrary rule changes destroy the reliability businesses need to invest in a platform. The 'Blue Tick' payment model created a financial incentive for engagement-bait, turning the platform's own mechanics against quality content.",
+            
+            // VR Section
+            vr_desc: "Vision Pro vs. Quest, spatial computing future, glasses as AI interface",
+            vr_thesis: "Until hardware evolves into lightweight glasses, headsets will remain an optional accessory market rather than a universal smartphone replacement.",
+            
+            vr_insight_1_title: "Apple vs. Meta: Opposite Directions",
+            vr_insight_1_summary: "Meta started low-end to build ecosystem; Apple believes high-end fidelity is MVP.",
+            vr_insight_1_detail: "Apple's 'General Computing' test: Vision Pro must survive on utility alone without gaming focus. Market ceiling: ~300-400M units, not billions.",
+            vr_insight_1_deep: "The strategic bet differs fundamentally: Meta believes cheap hardware enables ecosystem development that eventually supports premium experiences. Apple believes the experience quality threshold for 'general computing' is so high that cheap hardware will always feel like a toy. Both could be right for different marketsâgaming vs. productivity. The key uncertainty: can either approach achieve the 'wear all day' requirement for mass adoption? Current headsets fail this test. Glasses may be the form factor that s쳮ds where headsets plateau.",
+            
+            vr_insight_2_title: "The Productivity Paradox",
+            vr_insight_2_summary: "AI-driven productivity means seeing LESS interface, not more 3D windows.",
+            vr_insight_2_detail: "Apple's 'infinite screens' vision may be skeuomorphic. Current VR fails the 'wear all day' test required for universal adoption.",
+            vr_insight_2_deep: "The Vision Pro thesisâinfinite virtual monitors for productivityâmay be fighting yesterday's war. If AI assistants increasingly handle information synthesis, the value isn't in seeing more data but in seeing the right data at the right moment. The AI future might require minimal visual interface (glasses showing occasional alerts) rather than immersive environments full of windows. Putting 2D apps in 3D space may be as skeuomorphic as early iPad apps that looked like physical books.",
+            
+            vr_insight_3_title: "Glasses as the Future Form Factor",
+            vr_insight_3_summary: "Ray-Ban Meta glasses may be the path forwardâAI interface without headset bulk.",
+            vr_insight_3_detail: "The key is AI interface, not visual immersion. Lightweight wearable that can be worn all day trumps high-fidelity headset worn occasionally.",
+            vr_insight_3_deep: "The Meta Ray-Ban glasses represent a different theory: the killer app for face-worn computers isn't visual immersion but AI integration. A device that can see what you see, hear what you hear, and provide contextual assistance throughout the day may be more valuable than virtual reality experienced in dedicated sessions. This reframes the competition: not 'better VR' but 'better AI interface.' If voice + camera + bone conduction audio is sufficient for most AI use cases, the $300 glasses may s쳮d where the $3,500 headset struggles.",
+            
+            // Frameworks
+            frameworks_desc: "Mental models and analytical frameworks from the collection",
+            framework_1_title: "Unbundling/Rebundling Cycle",
+            framework_1_desc: "Every technology platform goes through phases of bundling features together, then unbundling into specialized tools, then rebundling again. Excel â SaaS verticals â integrated suites.",
+            framework_2_title: "Probabilistic vs. Deterministic Thinking",
+            framework_2_desc: "Critical distinction for AI deployment: subjective tasks (creative, marketing) vs. binary tasks (data retrieval, compliance). Match technology to task type.",
+            framework_3_title: "The 'Infinite Interns' Model",
+            framework_3_desc: "AI provides unlimited junior-level capacity requiring senior supervisionânot autonomous experts. Value = verification leverage.",
+            framework_4_title: "Infrastructure Over-Investment Cycle",
+            framework_4_desc: "Bubbles create excess infrastructure (fiber, chips, data centers) utilized cheaply by survivors post-crash. Position for the aftermath.",
+            framework_5_title: "Orthogonal Competition Theory",
+            framework_5_desc: "Incumbents defeated by competitors changing the field of play (Shopify vs. Amazon), not direct clones (Bing vs. Google). Find the different approach.",
+            framework_6_title: "The Denominator Effect",
+            framework_6_desc: "Market share statistics mislead when underlying totals fluctuate. Always check absolute numbers, not just percentages.",
+            framework_7_title: "Architecture vs. Policing",
+            framework_7_desc: "Design safety into infrastructure rather than policing after the fact. Remove harmful mechanics rather than moderating harmful content.",
+            framework_8_title: "Tool vs. Network Dilemma",
+            framework_8_desc: "Platforms must evolve from utility providers to discovery engines to retain creators. Control of discovery = control of business.",
+        },
+        
+        de: {
+            title: "Benedict Evans Explorer",
+            hero_title: "Benedict Evans Premium-Kolumne",
+            hero_subtitle: "Wissens-Explorer",
+            hero_desc: "~140 Dokumente | 2020-2025 | 6 Hauptthemen",
+            stat_docs: "Dokumente",
+            stat_themes: "Themen",
+            stat_insights: "Wichtige Erkenntnisse",
+            search: "Suchen...",
+            detail_level: "Detailgrad",
+            overview_only: "Nur Ãbersicht",
+            standard_detail: "Standard-Detail",
+            deep_dive: "Tiefenanalyse",
+            footer_text: "Analyse der Benedict Evans Premium-Kolumne | ~140 Dokumente | 2020-2025",
+            footer_generated: "Erstellt: Januar 2026",
+            core_thesis: "Kernthese",
+            key_insights: "Wichtige Erkenntnisse",
+            key_documents: "Wichtige Dokumente",
+            frameworks: "Frameworks & Konzepte",
+            expand_all: "Alle erweitern",
+            collapse_all: "Alle zuklappen",
+            
+            cat_ai: "KI & Maschinelles Lernen",
+            cat_platforms: "Tech-Plattformen",
+            cat_regulation: "Regulierung & Kartellrecht",
+            cat_ecommerce: "E-Commerce & Einzelhandel",
+            cat_media: "Medien & Inhalte",
+            cat_vr: "VR/AR & Metaverse",
+            cat_frameworks: "Wichtige Frameworks",
+            
+            ai_desc: "LLMs, Generative KI-Einsatz, AGI-Debatten, Fehlerraten, Produktisierung",
+            ai_thesis: "LLMs sind probabilistische Systeme, die bei subjektiven Aufgaben glÃ¤nzen, aber grundsÃ¤tzlich mit deterministischen Aufgaben kÃ¤mpfen, die binÃ¤re 'richtige' Antworten erfordern. Der strategische Wert liegt darin, AnwendungsfÃ¤lle zu finden, bei denen die Fehlerrate keine Rolle spielt.",
+            ai_insight_1_title: "Das 'Unendliche Praktikanten' Framework",
+            ai_insight_1_summary: "KI funktioniert wie unbegrenzt viele NachwuchskrÃ¤fte, die erstellen/analysieren kÃ¶nnen, aber keine Seniorenbeurteilung haben.",
+            ai_insight_1_detail: "Menschen mÃ¼ssen Ergebnisse Ã¼berprÃ¼fen; Hebelwirkung kommt durch schnellere ÃberprÃ¼fung, nicht autonome AusfÃ¼hrung. Beste Anpassung: Marketing, Softwareentwicklung (subjektive oder leicht Ã¼berprÃ¼fbare Aufgaben).",
+            ai_insight_1_deep: "Das Framework legt nahe, dass das Wertversprechen von KI grundsÃ¤tzlich um ArbeitsÃ¶konomie geht â nicht um den Ersatz menschlichen Urteils, sondern um die VerstÃ¤rkung der menschlichen ÃberprÃ¼fungskapazitÃ¤t. Unternehmen sollten den KI-ROI an der 'ÃberprÃ¼fungshebelwirkung' messen: Wie viel schneller kann ein Mensch KI-Ausgaben Ã¼berprÃ¼fen, als sie von Grund auf zu erstellen?",
+            
+            ai_insight_2_title: "Probabilistische vs. Deterministische Systeme",
+            ai_insight_2_summary: "LLMs 'wissen' keine Fakten â sie approximieren statistisch, wie gute Antworten aussehen.",
+            ai_insight_2_detail: "Ein Modell, das 10% weniger wahrscheinlich falsch liegt, ist fÃ¼r binÃ¤re Aufgaben immer noch '100% nutzlos'.",
+            ai_insight_2_deep: "Diese Unterscheidung ist grundlegend fÃ¼r die KI-Einsatzstrategie. Probabilistische Systeme eignen sich fÃ¼r kreative Generierung, Zusammenfassung und Ãbersetzung, wo mehrere 'richtige' Antworten existieren.",
+            
+            ai_insight_3_title: "Die EntbÃ¼ndelungsthese",
+            ai_insight_3_summary: "Allzweck-Chatbots sind Befehlszeilen-Technologie-Demos, keine Produkte.",
+            ai_insight_3_detail: "So wie Excel in SaaS-Tools entbÃ¼ndelt wurde, wird ChatGPT in vertikale Anwendungen entbÃ¼ndelt.",
+            ai_insight_3_deep: "Die Excel-Analogie ist lehrreich: 1985 konnte Excel theoretisch alles â Buchhaltung, Projektmanagement, CRM. Aber Massenadoption erforderte spezielle Software, die die TabellenkalkulationskomplexitÃ¤t hinter intuitiven Workflows versteckt.",
+            
+            ai_insight_4_title: "Die KI-Blasendynamik",
+            ai_insight_4_summary: "Das aktuelle KI-Klima spiegelt die Dotcom-Ãra 1997-1999 mit Ãberinvestitionen in Infrastruktur.",
+            ai_insight_4_detail: "Kluge Akteure 'tauschen Papier gegen harte VermÃ¶genswerte' in Erwartung einer Korrektur.",
+            ai_insight_4_deep: "Historisches Muster: Blasen begleiten echte technologische Verschiebungen. Das Internet war 1999 real; die GeschÃ¤ftsmodelle waren es meist nicht.",
+            
+            ai_insight_5_title: "KI-Produktstrategie: Drei Modelle",
+            ai_insight_5_summary: "Die Zukunft des KI-Einsatzes: Generalisierte KI, Vertikale Tools oder Unsichtbare Funktionen.",
+            ai_insight_5_detail: "Vertikale Tools (enge DomÃ¤ne mit benutzerdefinierter UI) zeigen das meiste Versprechen.",
+            ai_insight_5_deep: "Die erfolgreichsten KI-EinsÃ¤tze werden wahrscheinlich fÃ¼r Endbenutzer unsichtbar sein â Verbesserungen bei der AutovervollstÃ¤ndigung, Spam-Filterung, Empfehlungsverfeinerung.",
+            
+            platform_desc: "Apple-, Google-, Meta-Strategien, PlattformÃ¶konomie, Datenwert, Inhaltsmoderation",
+            platform_thesis: "Da Software jeden Sektor durchdringt, wandelt sich Technologie vom Differenzierer zur Ware. Strategische Herausforderungen kehren zu branchenspezifischen Fragen zurÃ¼ck.",
+            platform_insight_1_title: "Software hat die Welt aufgefressen â und nun?",
+            platform_insight_1_summary: "Die Phase, in der Software den Einzelhandel auffrisst, ist vorbei. Erfolg hÃ¤ngt jetzt von traditionellen Metriken ab.",
+            platform_insight_1_detail: "Erfolg hÃ¤ngt von traditionellen Metriken ab (Margen, Branding), nicht vom Tech-Stack.",
+            platform_insight_1_deep: "In vollstÃ¤ndig digitalisierten Branchen (Musik, BÃ¼cher, Streaming) bietet Technologie keinen Wettbewerbsvorteil mehr.",
+            platform_insight_2_title: "Daten sind Sand, nicht Ãl",
+            platform_insight_2_summary: "Einzelne Datenpunkte sind wertlos; Wert existiert nur in massiven Aggregaten.",
+            platform_insight_2_detail: "Netzwerkeffekte schaffen Wert durch das 'Netz' von Interaktionen, nicht durch rohe Datenbanken.",
+            platform_insight_2_deep: "Die 'Daten als Ãl'-Metapher versagt, weil Daten nicht fungibel sind.",
+            platform_insight_3_title: "Architektur statt Polizeiarbeit fÃ¼r Inhaltsmoderation",
+            platform_insight_3_summary: "Inhaltsmoderation ist eine Sackgasse â Plattformen so umgestalten, dass Missbrauch mechanisch unmÃ¶glich wird.",
+            platform_insight_3_detail: "Wie der Wechsel von offenen PCs zu Sandbox-mobilen Betriebssystemen.",
+            platform_insight_3_deep: "Die Ã¼ber 30.000 Moderatoren von Facebook reprÃ¤sentieren den 'Virenscan'-Ansatz zur Sicherheit â notwendig, aber unzureichend.",
+            
+            regulation_desc: "DMA, App-Store-Regeln, Marktdefinitionen, regulatorische VerzÃ¶gerung, KI-Ethik-Herausforderungen",
+            regulation_thesis: "Effektive Tech-Politik erfordert komplexe, laufende Gesetzgebung, die Kompromisse verwaltet, anstatt pauschaler Klagen oder pauschaler Verbote.",
+            regulation_insight_1_title: "Das Marktdefinitionsproblem",
+            regulation_insight_1_summary: "Kartellrechtliche Ergebnisse hÃ¤ngen vollstÃ¤ndig davon ab, wie Sie den Markt definieren.",
+            regulation_insight_1_detail: "Amazon: 40% Monopol (US-E-Commerce) ODER 10% Spieler (Gesamteinzelhandel).",
+            regulation_insight_1_deep: "Marktdefinition ist grundsÃ¤tzlich eine politische Wahl, die als Ã¶konomische Analyse getarnt ist.",
+            regulation_insight_2_title: "Das 'Kuchenismus'-Paradoxon",
+            regulation_insight_2_summary: "RegulierungsbehÃ¶rden fordern Offenheit UND Sicherheit gleichzeitig â ein Widerspruch.",
+            regulation_insight_2_detail: "Dies ermÃ¶glicht Apple 'bÃ¶swillige Compliance', die in der Praxis wenig Ã¤ndert.",
+            regulation_insight_2_deep: "Die EU-DMA versucht, Apple zu zwingen, App-Stores von Drittanbietern zuzulassen und gleichzeitig Sicherheitsgarantien aufrechtzuerhalten.",
+            regulation_insight_3_title: "Der 'SQL-Regulator'-Trugschluss fÃ¼r KI",
+            regulation_insight_3_summary: "Man kann eine Allzwecktechnologie nicht einheitlich regulieren â DomÃ¤nenspezifitÃ¤t erforderlich.",
+            regulation_insight_3_detail: "KI-Ethik in der Arzneimittelentdeckung unterscheidet sich vollstÃ¤ndig von KI-Ethik in sozialen Medien.",
+            regulation_insight_3_deep: "Der Impuls, Omnibus-'KI-Gesetze' zu schaffen, wiederholt den Fehler, 'ElektrizitÃ¤t' oder 'Datenbanken' als einheitliche Kategorien regulieren zu wollen.",
+            
+            ecommerce_desc: "Amazon-Ãkonomie, Shopify vs. MarktplÃ¤tze, COVID-Auswirkungen, Einzelhandelswerbung",
+            ecommerce_thesis: "E-Commerce wandelt sich von reiner Logistik zu Erfahrung und Kuration. Das Internet fungiert als die dichteste Stadt der Welt.",
+            ecommerce_insight_1_title: "COVID-StufenÃ¤nderungsanalyse",
+            ecommerce_insight_1_summary: "UK erlebte echte StufenÃ¤nderung; USA sprangen nur 2-3 Quartale vor dem Trend.",
+            ecommerce_insight_1_detail: "Die E-Commerce-Durchdringung in GroÃbritannien ist jetzt 50% hÃ¶her als in den USA.",
+            ecommerce_insight_1_deep: "Die ErzÃ¤hlung '10 Jahre Wachstum in 3 Monaten' war fÃ¼r die USA weitgehend falsch.",
+            ecommerce_insight_2_title: "Amazons 'Paketvermitteltes' Modell",
+            ecommerce_insight_2_summary: "Amazon behandelt Produkte als austauschbare Logistikpakete, ohne zu verstehen, was sie sind.",
+            ecommerce_insight_2_detail: "ErmÃ¶glicht unendliche Skalierung, versagt aber bei nuancierter Kategorisierung.",
+            ecommerce_insight_2_deep: "Amazons Genie und Limitation sind dasselbe: Produkte sind standardisierte Einheiten, definiert durch Gewicht und GrÃ¶Ãe, nicht durch Bedeutung oder Kontext.",
+            ecommerce_insight_3_title: "Shopify vs. Amazon: Asymmetrischer Wettbewerb",
+            ecommerce_insight_3_summary: "Shopify konkurriert durch Ãnderung des GeschÃ¤ftsmodells, nicht durch Aufbau eines besseren Marktplatzes.",
+            ecommerce_insight_3_detail: "D2C-Verschiebung: HÃ¤ndler besitzen Kundenbeziehungen.",
+            ecommerce_insight_3_deep: "Das Muster des orthogonalen Wettbewerbs: Amazon zentralisiert Entdeckung und Vertrauen; Shopify dezentralisiert sie zu einzelnen Marken.",
+            
+            media_desc: "Streaming-Ãkonomie, NachrichtengeschÃ¤ftsmodelle, Newsletter-Wirtschaft, Twitter/X-Zusammenbruch",
+            media_thesis: "Technologie ist lediglich der Einstiegshebel zur Disruption von Medien; sobald sich die Distribution verschiebt, werden Erfolgsfaktoren branchenspezifisch.",
+            media_insight_1_title: "NachrichtenÃ¶konomie: EntbÃ¼ndelung, nicht Diebstahl",
+            media_insight_1_summary: "ZeitungsrÃ¼ckgang verursacht durch Internet-EntbÃ¼ndelung von Werbung und Aufmerksamkeit, nicht Plattform-'Diebstahl'.",
+            media_insight_1_detail: "'Link-Steuer'-Paradoxon: Verkehrssubventionierung belohnt BoulevardblÃ¤tter, bestraft QualitÃ¤tsjournalismus.",
+            media_insight_1_deep: "Die ErzÃ¤hlung, dass Google und Facebook Zeitungseinnahmen 'gestohlen' haben, verkennt, was passiert ist.",
+            media_insight_2_title: "Die Newsletter-Wirtschaftsfalle",
+            media_insight_2_summary: "Plattformen mÃ¼ssen sich von Tools zu Discovery-Engines entwickeln, um ihre GebÃ¼hren zu rechtfertigen.",
+            media_insight_2_detail: "Wenn Substack nur ein Tool bleibt, werden Kreative die 10%-GebÃ¼hr ablehnen.",
+            media_insight_2_deep: "Die 'Komm fÃ¼r das Tool, bleib fÃ¼r das Netzwerk'-Dynamik spielt sich bei Newslettern ab.",
+            media_insight_3_title: "Twitter/X: Netzwerkeffekte verschwendet",
+            media_insight_3_summary: "Ein Jahrzehnt der Stagnation, dann zerstÃ¶rte Chaos die Vertrauensmechanismen.",
+            media_insight_3_detail: "Besiegt durch EntbÃ¼ndelung (Substack, Discord, LinkedIn), nicht durch Klone.",
+            media_insight_3_deep: "Twitter demonstriert, dass Netzwerkeffekte vor direkten Konkurrenten schÃ¼tzen, aber nicht vor orthogonalen EntbÃ¼ndlern.",
+            
+            vr_desc: "Vision Pro vs. Quest, Zukunft des rÃ¤umlichen Rechnens, Brille als KI-Schnittstelle",
+            vr_thesis: "Bis sich die Hardware zu leichten Brillen entwickelt, werden Headsets ein optionaler ZubehÃ¶rmarkt bleiben statt eines universellen Smartphone-Ersatzes.",
+            vr_insight_1_title: "Apple vs. Meta: Entgegengesetzte Richtungen",
+            vr_insight_1_summary: "Meta startete Low-End, um Ãkosystem aufzubauen; Apple glaubt, High-End-Wiedergabetreue ist MVP.",
+            vr_insight_1_detail: "Apples 'General Computing'-Test: Vision Pro muss allein auf Nutzen Ã¼berleben, ohne Gaming-Fokus.",
+            vr_insight_1_deep: "Die strategische Wette unterscheidet sich grundlegend: Meta glaubt, dass gÃ¼nstige Hardware die Ãkosystementwicklung ermÃ¶glicht.",
+            vr_insight_2_title: "Das ProduktivitÃ¤tsparadoxon",
+            vr_insight_2_summary: "KI-getriebene ProduktivitÃ¤t bedeutet WENIGER Schnittstelle sehen, nicht mehr 3D-Fenster.",
+            vr_insight_2_detail: "Apples 'unendliche Bildschirme'-Vision kÃ¶nnte skeuomorph sein.",
+            vr_insight_2_deep: "Die Vision-Pro-These â unendliche virtuelle Monitore fÃ¼r ProduktivitÃ¤t â kÃ¤mpft mÃ¶glicherweise den Krieg von gestern.",
+            vr_insight_3_title: "Brillen als zukÃ¼nftiger Formfaktor",
+            vr_insight_3_summary: "Ray-Ban Meta-Brillen kÃ¶nnten der Weg nach vorne sein â KI-Schnittstelle ohne Headset-Masse.",
+            vr_insight_3_detail: "Der SchlÃ¼ssel ist die KI-Schnittstelle, nicht visuelle Immersion.",
+            vr_insight_3_deep: "Die Meta Ray-Ban-Brillen reprÃ¤sentieren eine andere Theorie: Die Killer-App fÃ¼r gesichtsgetragene Computer ist nicht visuelle Immersion, sondern KI-Integration.",
+            
+            frameworks_desc: "Mentale Modelle und analytische Frameworks aus der Sammlung",
+            framework_1_title: "EntbÃ¼ndelungs-/WiederbÃ¼ndelungszyklus",
+            framework_1_desc: "Jede Technologieplattform durchlÃ¤uft Phasen der BÃ¼ndelung von Funktionen, dann EntbÃ¼ndelung in spezialisierte Tools, dann erneute BÃ¼ndelung.",
+            framework_2_title: "Probabilistisches vs. Deterministisches Denken",
+            framework_2_desc: "Kritische Unterscheidung fÃ¼r KI-Einsatz: subjektive Aufgaben vs. binÃ¤re Aufgaben.",
+            framework_3_title: "Das 'Unendliche Praktikanten'-Modell",
+            framework_3_desc: "KI bietet unbegrenzte KapazitÃ¤t auf Junior-Ebene, die Seniorenaufsicht erfordert.",
+            framework_4_title: "Infrastruktur-Ãberinvestitionszyklus",
+            framework_4_desc: "Blasen schaffen Ã¼berschÃ¼ssige Infrastruktur, die Ãberlebende nach dem Crash gÃ¼nstig nutzen.",
+            framework_5_title: "Theorie des orthogonalen Wettbewerbs",
+            framework_5_desc: "Amtsinhaber besiegt von Wettbewerbern, die das Spielfeld Ã¤ndern, nicht von direkten Klonen.",
+            framework_6_title: "Der Nennereffekt",
+            framework_6_desc: "Marktanteilsstatistiken tÃ¤uschen, wenn die zugrunde liegenden Summen stark schwanken.",
+            framework_7_title: "Architektur vs. Polizeiarbeit",
+            framework_7_desc: "Sicherheit in Infrastruktur einbauen, anstatt nachtrÃ¤glich zu polizieren.",
+            framework_8_title: "Tool vs. Netzwerk-Dilemma",
+            framework_8_desc: "Plattformen mÃ¼ssen sich von Dienstleistern zu Discovery-Engines entwickeln, um Kreative zu halten.",
+        },
+        
+        fr: {
+            title: "Explorateur Benedict Evans",
+            hero_title: "Colonne Premium Benedict Evans",
+            hero_subtitle: "Explorateur de Connaissances",
+            hero_desc: "~140 documents | 2020-2025 | 6 ThÃ¨mes Majeurs",
+            stat_docs: "Documents",
+            stat_themes: "ThÃ¨mes",
+            stat_insights: "Insights ClÃ©s",
+            search: "Rechercher...",
+            detail_level: "Niveau de DÃ©tail",
+            overview_only: "AperÃ§u Seulement",
+            standard_detail: "DÃ©tail Standard",
+            deep_dive: "Analyse Approfondie",
+            footer_text: "Analyse de la Colonne Premium Benedict Evans | ~140 Documents | 2020-2025",
+            footer_generated: "GÃ©nÃ©rÃ©: Janvier 2026",
+            core_thesis: "ThÃ¨se Centrale",
+            key_insights: "Insights ClÃ©s",
+            key_documents: "Documents ClÃ©s",
+            frameworks: "Cadres & Concepts",
+            expand_all: "Tout DÃ©velopper",
+            collapse_all: "Tout RÃ©duire",
+            
+            cat_ai: "IA & Apprentissage Automatique",
+            cat_platforms: "Plateformes Tech",
+            cat_regulation: "RÃ©gulation & Antitrust",
+            cat_ecommerce: "E-Commerce & Retail",
+            cat_media: "MÃ©dias & Contenu",
+            cat_vr: "VR/AR & MÃ©taverse",
+            cat_frameworks: "Cadres ClÃ©s",
+            
+            ai_desc: "LLMs, dÃ©ploiement IA gÃ©nÃ©rative, dÃ©bats AGI, taux d'erreur, productisation",
+            ai_thesis: "Les LLMs sont des systÃ¨mes probabilistes qui excellent dans les tÃ¢ches subjectives mais Ã©chouent fondamentalement dans les tÃ¢ches dÃ©terministes nÃ©cessitant des rÃ©ponses binaires. La valeur stratÃ©gique rÃ©side dans la recherche de cas d'usage oÃ¹ le taux d'erreur n'a pas d'importance.",
+            ai_insight_1_title: "Le Cadre des 'Stagiaires Infinis'",
+            ai_insight_1_summary: "L'IA fonctionne comme des juniors illimitÃ©s qui peuvent crÃ©er/analyser mais manquent de jugement senior.",
+            ai_insight_1_detail: "Les humains doivent vÃ©rifier les rÃ©sultats; l'effet de levier vient d'une vÃ©rification plus rapide, pas d'une exÃ©cution autonome.",
+            ai_insight_1_deep: "Le cadre suggÃ¨re que la proposition de valeur de l'IA concerne fondamentalement l'Ã©conomie du travail.",
+            
+            ai_insight_2_title: "SystÃ¨mes Probabilistes vs. DÃ©terministes",
+            ai_insight_2_summary: "Les LLMs ne 'connaissent' pas les faitsâils approximent statistiquement Ã  quoi ressemblent de bonnes rÃ©ponses.",
+            ai_insight_2_detail: "Un modÃ¨le 10% moins susceptible de se tromper reste '100% inutile' pour les tÃ¢ches binaires.",
+            ai_insight_2_deep: "Cette distinction est fondamentale pour la stratÃ©gie de dÃ©ploiement de l'IA.",
+            
+            ai_insight_3_title: "La ThÃ¨se du DÃ©groupage",
+            ai_insight_3_summary: "Les chatbots gÃ©nÃ©ralistes sont des dÃ©mos technologiques en ligne de commande, pas des produits.",
+            ai_insight_3_detail: "Tout comme Excel a Ã©tÃ© dÃ©groupÃ© en outils SaaS, ChatGPT sera dÃ©groupÃ© en applications verticales.",
+            ai_insight_3_deep: "L'analogie Excel est instructive: en 1985, Excel pouvait thÃ©oriquement tout faire.",
+            
+            ai_insight_4_title: "La Dynamique de Bulle IA",
+            ai_insight_4_summary: "Le climat IA actuel reflÃ¨te l'Ã¨re dotcom 1997-1999 avec un surinvestissement en infrastructure.",
+            ai_insight_4_detail: "Les acteurs intelligents 'Ã©changent du papier contre des actifs durs' anticipant une correction.",
+            ai_insight_4_deep: "ModÃ¨le historique: les bulles accompagnent les vÃ©ritables changements technologiques.",
+            
+            ai_insight_5_title: "StratÃ©gie Produit IA: Trois ModÃ¨les",
+            ai_insight_5_summary: "L'avenir du dÃ©ploiement IA: IA GÃ©nÃ©ralisÃ©e, Outils Verticaux ou FonctionnalitÃ©s Invisibles.",
+            ai_insight_5_detail: "Les outils verticaux montrent le plus de promesses.",
+            ai_insight_5_deep: "Les dÃ©ploiements IA les plus rÃ©ussis seront probablement invisibles pour les utilisateurs finaux.",
+            
+            platform_desc: "StratÃ©gies Apple, Google, Meta, Ã©conomie des plateformes, valeur des donnÃ©es, modÃ©ration de contenu",
+            platform_thesis: "Alors que le logiciel imprÃ¨gne chaque secteur, la technologie passe de diffÃ©renciateur Ã  commoditÃ©. Les dÃ©fis stratÃ©giques reviennent aux questions spÃ©cifiques Ã  l'industrie.",
+            platform_insight_1_title: "Le Logiciel a DÃ©vorÃ© le MondeâEt Maintenant?",
+            platform_insight_1_summary: "Nous avons dÃ©passÃ© la phase oÃ¹ le logiciel dÃ©vore le retail. Le succÃ¨s dÃ©pend maintenant des mÃ©triques traditionnelles.",
+            platform_insight_1_detail: "Le succÃ¨s dÃ©pend des mÃ©triques traditionnelles (marges, branding), pas de la pile technologique.",
+            platform_insight_1_deep: "Dans les industries entiÃ¨rement numÃ©risÃ©es, la technologie ne fournit plus d'avantage concurrentiel.",
+            platform_insight_2_title: "Les DonnÃ©es sont du Sable, pas du PÃ©trole",
+            platform_insight_2_summary: "Les points de donnÃ©es individuels sont sans valeur; la valeur n'existe que dans les agrÃ©gats massifs.",
+            platform_insight_2_detail: "Les effets de rÃ©seau crÃ©ent de la valeur Ã  travers le 'maillage' d'interactions.",
+            platform_insight_2_deep: "La mÃ©taphore 'donnÃ©es comme pÃ©trole' Ã©choue parce que les donnÃ©es ne sont pas fongibles.",
+            platform_insight_3_title: "Architecture vs. Police pour la ModÃ©ration de Contenu",
+            platform_insight_3_summary: "La modÃ©ration de contenu est une impasseâreconcevoir les plateformes pour rendre l'abus mÃ©caniquement impossible.",
+            platform_insight_3_detail: "Comme le passage des PC ouverts aux OS mobiles sandboxÃ©s.",
+            platform_insight_3_deep: "Les 30 000+ modÃ©rateurs de Facebook reprÃ©sentent l'approche 'analyse virus' de la sÃ©curitÃ©.",
+            
+            regulation_desc: "DMA, rÃ¨gles App Store, dÃ©finitions de marchÃ©, retard rÃ©glementaire, dÃ©fis Ã©thiques IA",
+            regulation_thesis: "Une politique tech efficace nÃ©cessite une lÃ©gislation complexe et continue gÃ©rant les compromis plutÃ´t que des poursuites brutales ou des interdictions gÃ©nÃ©rales.",
+            regulation_insight_1_title: "Le ProblÃ¨me de DÃ©finition du MarchÃ©",
+            regulation_insight_1_summary: "Les rÃ©sultats antitrust dÃ©pendent entiÃ¨rement de comment vous dÃ©finissez le marchÃ©.",
+            regulation_insight_1_detail: "Amazon: 40% monopole (e-commerce US) OU 10% joueur (retail total).",
+            regulation_insight_1_deep: "La dÃ©finition du marchÃ© est fondamentalement un choix politique dÃ©guisÃ© en analyse Ã©conomique.",
+            regulation_insight_2_title: "Le Paradoxe du 'GÃ¢teauisme'",
+            regulation_insight_2_summary: "Les rÃ©gulateurs exigent l'ouverture ET la sÃ©curitÃ© simultanÃ©mentâune contradiction.",
+            regulation_insight_2_detail: "Cela permet Ã  Apple une 'conformitÃ© malveillante' qui change peu en pratique.",
+            regulation_insight_2_deep: "Le DMA europÃ©en tente de forcer Apple Ã  autoriser les app stores tiers tout en maintenant les garanties de sÃ©curitÃ©.",
+            regulation_insight_3_title: "Le Sophisme du 'RÃ©gulateur SQL' pour l'IA",
+            regulation_insight_3_summary: "On ne peut pas rÃ©guler uniformÃ©ment une technologie gÃ©nÃ©ralisteâspÃ©cificitÃ© du domaine requise.",
+            regulation_insight_3_detail: "L'Ã©thique IA dans la dÃ©couverte de mÃ©dicaments diffÃ¨re entiÃ¨rement de l'Ã©thique IA dans les mÃ©dias sociaux.",
+            regulation_insight_3_deep: "L'impulsion de crÃ©er des 'Lois IA' omnibus rÃ©pÃ¨te l'erreur de vouloir rÃ©guler 'l'Ã©lectricitÃ©' ou les 'bases de donnÃ©es'.",
+            
+            ecommerce_desc: "Ãconomie Amazon, Shopify vs. marketplaces, impact COVID, publicitÃ© retail",
+            ecommerce_thesis: "L'e-commerce passe de la pure logistique Ã  l'expÃ©rience et la curation. Internet agit comme la ville la plus dense du monde.",
+            ecommerce_insight_1_title: "Analyse du Changement d'Ãtape COVID",
+            ecommerce_insight_1_summary: "Le UK a connu un vrai changement d'Ã©tape; les US n'ont avancÃ© que de 2-3 trimestres par rapport Ã  la tendance.",
+            ecommerce_insight_1_detail: "La pÃ©nÃ©tration e-commerce UK est maintenant 50% plus Ã©levÃ©e qu'aux US.",
+            ecommerce_insight_1_deep: "Le rÃ©cit '10 ans de croissance en 3 mois' Ã©tait largement faux pour les US.",
+            ecommerce_insight_2_title: "Le ModÃ¨le 'Commutation par Paquets' d'Amazon",
+            ecommerce_insight_2_summary: "Amazon traite les produits comme des paquets logistiques interchangeables sans comprendre ce qu'ils sont.",
+            ecommerce_insight_2_detail: "Permet une Ã©chelle infinie mais Ã©choue pour la catÃ©gorisation nuancÃ©e.",
+            ecommerce_insight_2_deep: "Le gÃ©nie et la limitation d'Amazon sont les mÃªmes: les produits sont des unitÃ©s standardisÃ©es.",
+            ecommerce_insight_3_title: "Shopify vs. Amazon: Concurrence AsymÃ©trique",
+            ecommerce_insight_3_summary: "Shopify concurrence en changeant le modÃ¨le d'affaires, pas en construisant une meilleure marketplace.",
+            ecommerce_insight_3_detail: "Shift D2C: les marchands possÃ¨dent les relations clients.",
+            ecommerce_insight_3_deep: "Le modÃ¨le de concurrence orthogonale: Amazon centralise la dÃ©couverte et la confiance; Shopify les dÃ©centralise vers les marques individuelles.",
+            
+            media_desc: "Ãconomie du streaming, modÃ¨les d'affaires des news, Ã©conomie des newsletters, effondrement Twitter/X",
+            media_thesis: "La technologie est simplement le levier d'entrÃ©e pour perturber les mÃ©dias; une fois la distribution changÃ©e, les facteurs de succÃ¨s deviennent spÃ©cifiques Ã  l'industrie.",
+            media_insight_1_title: "Ãconomie des News: DÃ©groupage, pas Vol",
+            media_insight_1_summary: "Le dÃ©clin des journaux causÃ© par le dÃ©groupage internet de la publicitÃ© et de l'attention, pas le 'vol' des plateformes.",
+            media_insight_1_detail: "Paradoxe de la 'taxe lien': subventionner le trafic rÃ©compense les tabloÃ¯ds, pÃ©nalise le journalisme de qualitÃ©.",
+            media_insight_1_deep: "Le rÃ©cit que Google et Facebook ont 'volÃ©' les revenus des journaux mÃ©comprend ce qui s'est passÃ©.",
+            media_insight_2_title: "Le PiÃ¨ge de l'Ãconomie des Newsletters",
+            media_insight_2_summary: "Les plateformes doivent Ã©voluer d'outils vers moteurs de dÃ©couverte pour justifier leurs frais.",
+            media_insight_2_detail: "Si Substack reste juste un outil, les crÃ©ateurs rejetteront les frais de 10%.",
+            media_insight_2_deep: "La dynamique 'viens pour l'outil, reste pour le rÃ©seau' se joue dans les newsletters.",
+            media_insight_3_title: "Twitter/X: Effets de RÃ©seau GaspillÃ©s",
+            media_insight_3_summary: "Une dÃ©cennie de stagnation, puis le chaos a dÃ©truit les mÃ©canismes de confiance.",
+            media_insight_3_detail: "Vaincu par le dÃ©groupage (Substack, Discord, LinkedIn), pas les clones.",
+            media_insight_3_deep: "Twitter dÃ©montre que les effets de rÃ©seau protÃ¨gent contre les concurrents directs mais pas contre les dÃ©groupeurs orthogonaux.",
+            
+            vr_desc: "Vision Pro vs. Quest, avenir du computing spatial, lunettes comme interface IA",
+            vr_thesis: "Jusqu'Ã  ce que le hardware Ã©volue vers des lunettes lÃ©gÃ¨res, les casques resteront un marchÃ© d'accessoires optionnels plutÃ´t qu'un remplacement universel du smartphone.",
+            vr_insight_1_title: "Apple vs. Meta: Directions OpposÃ©es",
+            vr_insight_1_summary: "Meta a commencÃ© bas de gamme pour construire l'Ã©cosystÃ¨me; Apple croit que la haute fidÃ©litÃ© est le MVP.",
+            vr_insight_1_detail: "Test 'General Computing' d'Apple: Vision Pro doit survivre sur l'utilitÃ© seule sans focus gaming.",
+            vr_insight_1_deep: "Le pari stratÃ©gique diffÃ¨re fondamentalement: Meta croit que le hardware bon marchÃ© permet le dÃ©veloppement de l'Ã©cosystÃ¨me.",
+            vr_insight_2_title: "Le Paradoxe de la ProductivitÃ©",
+            vr_insight_2_summary: "La productivitÃ© pilotÃ©e par l'IA signifie voir MOINS d'interface, pas plus de fenÃªtres 3D.",
+            vr_insight_2_detail: "La vision 'Ã©crans infinis' d'Apple pourrait Ãªtre skeuomorphe.",
+            vr_insight_2_deep: "La thÃ¨se Vision Proâmoniteurs virtuels infinis pour la productivitÃ©âcombat peut-Ãªtre la guerre d'hier.",
+            vr_insight_3_title: "Les Lunettes comme Facteur de Forme Futur",
+            vr_insight_3_summary: "Les lunettes Ray-Ban Meta pourraient Ãªtre la voie Ã  suivreâinterface IA sans l'encombrement du casque.",
+            vr_insight_3_detail: "La clÃ© est l'interface IA, pas l'immersion visuelle.",
+            vr_insight_3_deep: "Les lunettes Meta Ray-Ban reprÃ©sentent une thÃ©orie diffÃ©rente: l'app killer pour les ordinateurs portÃ©s au visage n'est pas l'immersion visuelle mais l'intÃ©gration IA.",
+            
+            frameworks_desc: "ModÃ¨les mentaux et cadres analytiques de la collection",
+            framework_1_title: "Cycle de DÃ©groupage/Regroupage",
+            framework_1_desc: "Chaque plateforme technologique passe par des phases de groupage de fonctionnalitÃ©s, puis de dÃ©groupage en outils spÃ©cialisÃ©s, puis de regroupage.",
+            framework_2_title: "PensÃ©e Probabiliste vs. DÃ©terministe",
+            framework_2_desc: "Distinction critique pour le dÃ©ploiement IA: tÃ¢ches subjectives vs. tÃ¢ches binaires.",
+            framework_3_title: "Le ModÃ¨le des 'Stagiaires Infinis'",
+            framework_3_desc: "L'IA fournit une capacitÃ© illimitÃ©e de niveau junior nÃ©cessitant une supervision senior.",
+            framework_4_title: "Cycle de Surinvestissement en Infrastructure",
+            framework_4_desc: "Les bulles crÃ©ent une infrastructure excÃ©dentaire utilisÃ©e Ã  bon marchÃ© par les survivants aprÃ¨s le crash.",
+            framework_5_title: "ThÃ©orie de la Concurrence Orthogonale",
+            framework_5_desc: "Les titulaires vaincus par des concurrents changeant le terrain de jeu, pas par des clones directs.",
+            framework_6_title: "L'Effet DÃ©nominateur",
+            framework_6_desc: "Les statistiques de parts de marchÃ© trompent quand les totaux sous-jacents fluctuent dramatiquement.",
+            framework_7_title: "Architecture vs. Police",
+            framework_7_desc: "Concevoir la sÃ©curitÃ© dans l'infrastructure plutÃ´t que de policer aprÃ¨s coup.",
+            framework_8_title: "Dilemme Outil vs. RÃ©seau",
+            framework_8_desc: "Les plateformes doivent Ã©voluer de fournisseurs d'utilitÃ© vers moteurs de dÃ©couverte pour retenir les crÃ©ateurs.",
+        },
+        
+        it: {
+            title: "Esploratore Benedict Evans",
+            hero_title: "Colonna Premium Benedict Evans",
+            hero_subtitle: "Esploratore della Conoscenza",
+            hero_desc: "~140 documenti | 2020-2025 | 6 Temi Principali",
+            stat_docs: "Documenti",
+            stat_themes: "Temi",
+            stat_insights: "Insight Chiave",
+            search: "Cerca...",
+            detail_level: "Livello di Dettaglio",
+            overview_only: "Solo Panoramica",
+            standard_detail: "Dettaglio Standard",
+            deep_dive: "Analisi Approfondita",
+            footer_text: "Analisi della Colonna Premium Benedict Evans | ~140 Documenti | 2020-2025",
+            footer_generated: "Generato: Gennaio 2026",
+            core_thesis: "Tesi Centrale",
+            key_insights: "Insight Chiave",
+            key_documents: "Documenti Chiave",
+            frameworks: "Framework & Concetti",
+            expand_all: "Espandi Tutto",
+            collapse_all: "Comprimi Tutto",
+            
+            cat_ai: "IA & Machine Learning",
+            cat_platforms: "Piattaforme Tech",
+            cat_regulation: "Regolamentazione & Antitrust",
+            cat_ecommerce: "E-Commerce & Retail",
+            cat_media: "Media & Contenuti",
+            cat_vr: "VR/AR & Metaverso",
+            cat_frameworks: "Framework Chiave",
+            
+            ai_desc: "LLM, deployment IA generativa, dibattiti AGI, tassi di errore, produttizzazione",
+            ai_thesis: "Gli LLM sono sistemi probabilistici che eccellono nei compiti soggettivi ma faticano fondamentalmente con compiti deterministici che richiedono risposte binarie 'giuste'. Il valore strategico sta nel trovare casi d'uso dove il tasso di errore non importa.",
+            ai_insight_1_title: "Il Framework degli 'Stagisti Infiniti'",
+            ai_insight_1_summary: "L'IA funziona come personale junior illimitato che puÃ² creare/analizzare ma manca di giudizio senior.",
+            ai_insight_1_detail: "Gli umani devono verificare gli output; la leva viene dalla verifica piÃ¹ veloce, non dall'esecuzione autonoma.",
+            ai_insight_1_deep: "Il framework suggerisce che la proposta di valore dell'IA riguarda fondamentalmente l'economia del lavoro.",
+            
+            platform_desc: "Strategie Apple, Google, Meta, economia delle piattaforme, valore dei dati, moderazione dei contenuti",
+            platform_thesis: "Man mano che il software permea ogni settore, la tecnologia passa da differenziatore a commodity. Le sfide strategiche tornano a domande specifiche del settore.",
+            
+            regulation_desc: "DMA, regole App Store, definizioni di mercato, ritardo normativo, sfide etiche IA",
+            regulation_thesis: "Una politica tech efficace richiede una legislazione complessa e continua che gestisca i compromessi piuttosto che cause legali brutali o divieti generali.",
+            
+            ecommerce_desc: "Economia Amazon, Shopify vs. marketplace, impatto COVID, pubblicitÃ  retail",
+            ecommerce_thesis: "L'e-commerce sta passando dalla pura logistica all'esperienza e alla curazione. Internet agisce come la cittÃ  piÃ¹ densa del mondo.",
+            
+            media_desc: "Economia dello streaming, modelli di business delle news, economia delle newsletter, crollo Twitter/X",
+            media_thesis: "La tecnologia Ã¨ semplicemente la leva d'ingresso per disrumpere i media; una volta che la distribuzione cambia, i fattori di successo diventano specifici del settore.",
+            
+            vr_desc: "Vision Pro vs. Quest, futuro del computing spaziale, occhiali come interfaccia IA",
+            vr_thesis: "FinchÃ© l'hardware non evolverÃ  in occhiali leggeri, i visori rimarranno un mercato di accessori opzionali piuttosto che un sostituto universale dello smartphone.",
+            
+            frameworks_desc: "Modelli mentali e framework analitici dalla collezione",
+            framework_1_title: "Ciclo di Unbundling/Rebundling",
+            framework_1_desc: "Ogni piattaforma tecnologica attraversa fasi di raggruppamento delle funzionalitÃ , poi unbundling in strumenti specializzati, poi raggruppamento di nuovo.",
+        },
+        
+        es: {
+            title: "Explorador Benedict Evans",
+            hero_title: "Columna Premium Benedict Evans",
+            hero_subtitle: "Explorador del Conocimiento",
+            hero_desc: "~140 documentos | 2020-2025 | 6 Temas Principales",
+            stat_docs: "Documentos",
+            stat_themes: "Temas",
+            stat_insights: "Insights Clave",
+            search: "Buscar...",
+            detail_level: "Nivel de Detalle",
+            overview_only: "Solo Resumen",
+            standard_detail: "Detalle EstÃ¡ndar",
+            deep_dive: "AnÃ¡lisis Profundo",
+            footer_text: "AnÃ¡lisis de la Columna Premium Benedict Evans | ~140 Documentos | 2020-2025",
+            footer_generated: "Generado: Enero 2026",
+            core_thesis: "Tesis Central",
+            key_insights: "Insights Clave",
+            key_documents: "Documentos Clave",
+            frameworks: "Frameworks y Conceptos",
+            expand_all: "Expandir Todo",
+            collapse_all: "Colapsar Todo",
+            
+            cat_ai: "IA y Machine Learning",
+            cat_platforms: "Plataformas Tech",
+            cat_regulation: "RegulaciÃ³n y Antimonopolio",
+            cat_ecommerce: "E-Commerce y Retail",
+            cat_media: "Medios y Contenido",
+            cat_vr: "VR/AR y Metaverso",
+            cat_frameworks: "Frameworks Clave",
+            
+            ai_desc: "LLMs, despliegue de IA generativa, debates AGI, tasas de error, productizaciÃ³n",
+            ai_thesis: "Los LLMs son sistemas probabilÃ­sticos que destacan en tareas subjetivas pero luchan fundamentalmente con tareas deterministas que requieren respuestas binarias 'correctas'. El valor estratÃ©gico estÃ¡ en encontrar casos de uso donde la tasa de error no importa.",
+            ai_insight_1_title: "El Framework de los 'Becarios Infinitos'",
+            ai_insight_1_summary: "La IA funciona como personal junior ilimitado que puede crear/analizar pero carece de juicio senior.",
+            ai_insight_1_detail: "Los humanos deben verificar los resultados; el apalancamiento viene de la verificaciÃ³n mÃ¡s rÃ¡pida, no de la ejecuciÃ³n autÃ³noma.",
+            ai_insight_1_deep: "El framework sugiere que la propuesta de valor de la IA trata fundamentalmente sobre economÃ­a laboral.",
+            
+            platform_desc: "Estrategias de Apple, Google, Meta, economÃ­a de plataformas, valor de datos, moderaciÃ³n de contenido",
+            platform_thesis: "A medida que el software permea cada sector, la tecnologÃ­a transiciona de diferenciador a commodity. Los desafÃ­os estratÃ©gicos regresan a preguntas especÃ­ficas de la industria.",
+            
+            regulation_desc: "DMA, reglas de App Store, definiciones de mercado, retraso regulatorio, desafÃ­os Ã©ticos de IA",
+            regulation_thesis: "Una polÃ­tica tech efectiva requiere legislaciÃ³n compleja y continua gestionando compromisos en lugar de litigios contundentes o prohibiciones generales.",
+            
+            ecommerce_desc: "EconomÃ­a de Amazon, Shopify vs. marketplaces, impacto COVID, publicidad retail",
+            ecommerce_thesis: "El e-commerce estÃ¡ pasando de pura logÃ­stica a experiencia y curaciÃ³n. Internet actÃºa como la ciudad mÃ¡s densa del mundo.",
+            
+            media_desc: "EconomÃ­a del streaming, modelos de negocio de noticias, economÃ­a de newsletters, colapso de Twitter/X",
+            media_thesis: "La tecnologÃ­a es simplemente la palanca de entrada para disrumpir los medios; una vez que la distribuciÃ³n cambia, los factores de Ã©xito se vuelven especÃ­ficos de la industria.",
+            
+            vr_desc: "Vision Pro vs. Quest, futuro del computing espacial, gafas como interfaz de IA",
+            vr_thesis: "Hasta que el hardware evolucione a gafas ligeras, los auriculares seguirÃ¡n siendo un mercado de accesorios opcionales en lugar de un reemplazo universal del smartphone.",
+            
+            frameworks_desc: "Modelos mentales y frameworks analÃ­ticos de la colecciÃ³n",
+            framework_1_title: "Ciclo de DesagrupaciÃ³n/ReagrupaciÃ³n",
+            framework_1_desc: "Cada plataforma tecnolÃ³gica pasa por fases de agrupar caracterÃ­sticas, luego desagrupar en herramientas especializadas, luego reagrupar de nuevo.",
+        }
+    };
+
+    // ===========================================
+    // DATA STRUCTURE
+    // ===========================================
+    const categories = [
+        { id: 'ai', icon: 'ð¤', color: 'bg-blue-500' },
+        { id: 'platforms', icon: 'ð¢', color: 'bg-purple-500' },
+        { id: 'regulation', icon: 'âï¸', color: 'bg-red-500' },
+        { id: 'ecommerce', icon: 'ð', color: 'bg-green-500' },
+        { id: 'media', icon: 'ðº', color: 'bg-yellow-500' },
+        { id: 'vr', icon: 'ð¥½', color: 'bg-pink-500' },
+        { id: 'frameworks', icon: 'ð§ ', color: 'bg-indigo-500' }
+    ];
+
+    // ===========================================
+    // APPLICATION STATE
+    // ===========================================
+    let currentLang = 'en';
+    let currentDetailLevel = 'standard';
+    let currentCategory = 'ai';
+
+    // ===========================================
+    // TRANSLATION FUNCTION
+    // ===========================================
+    function t(key) {
+        return translations[currentLang][key] || translations['en'][key] || key;
+    }
+
+    // ===========================================
+    // RENDER FUNCTIONS
+    // ===========================================
+    function updateTranslations() {
+        document.querySelectorAll('[data-translate]').forEach(el => {
+            const key = el.getAttribute('data-translate');
+            el.textContent = t(key);
+        });
+        document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-translate-placeholder');
+            el.placeholder = t(key);
+        });
+    }
+
+    function renderCategoryNav() {
+        const nav = document.getElementById('category-nav');
+        nav.innerHTML = categories.map(cat => `
+            <button class="btn ${currentCategory === cat.id ? 'btn-primary' : 'btn-ghost'} gap-2 category-btn" data-category="${cat.id}">
+                <span class="text-xl">${cat.icon}</span>
+                <span class="hidden sm:inline" data-translate="cat_${cat.id}">${t('cat_' + cat.id)}</span>
+            </button>
+        `).join('');
+        
+        nav.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentCategory = btn.getAttribute('data-category');
+                renderCategoryNav();
+                renderContent();
+            });
+        });
+    }
+
+    function renderInsight(prefix, num) {
+        const titleKey = `${prefix}_insight_${num}_title`;
+        const summaryKey = `${prefix}_insight_${num}_summary`;
+        const detailKey = `${prefix}_insight_${num}_detail`;
+        const deepKey = `${prefix}_insight_${num}_deep`;
+        
+        if (!t(titleKey) || t(titleKey) === titleKey) return '';
+        
+        let content = `
+            <div class="insight-item p-4 rounded-lg cursor-pointer" onclick="toggleInsight(this)">
+                <div class="flex items-start gap-3">
+                    <div class="badge badge-primary badge-lg">${num}</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-lg">${t(titleKey)}</h4>
+                        <p class="text-base-content/70 mt-1">${t(summaryKey)}</p>
+        `;
+        
+        if (currentDetailLevel !== 'overview') {
+            content += `
+                        <div class="collapse-content mt-3 text-sm">
+                            <p class="mb-2">${t(detailKey)}</p>
+            `;
+            
+            if (currentDetailLevel === 'deep' && t(deepKey) && t(deepKey) !== deepKey) {
+                content += `
+                            <div class="mt-3 p-3 bg-base-200 rounded-lg">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-primary mb-2">Deep Dive</p>
+                                <p>${t(deepKey)}</p>
+                            </div>
+                `;
+            }
+            
+            content += `
+                        </div>
+            `;
+        }
+        
+        content += `
+                    </div>
+                    <svg class="w-5 h-5 transform transition-transform insight-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </div>
+            </div>
+        `;
+        
+        return content;
+    }
+
+    function renderContent() {
+        const container = document.getElementById('content-container');
+        const cat = categories.find(c => c.id === currentCategory);
+        
+        if (currentCategory === 'frameworks') {
+            renderFrameworks(container);
+            return;
+        }
+        
+        let html = `
+            <div class="card bg-base-100 shadow-xl topic-card animate-fadeIn">
+                <div class="card-body">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="text-5xl">${cat.icon}</div>
+                        <div>
+                            <h2 class="card-title text-2xl" data-translate="cat_${cat.id}">${t('cat_' + cat.id)}</h2>
+                            <p class="text-base-content/60">${t(cat.id + '_desc')}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="divider"></div>
+                    
+                    <!-- Core Thesis -->
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 p-6 rounded-xl mb-6">
+                        <h3 class="font-bold text-lg mb-2 flex items-center gap-2">
+                            <span>ð¡</span>
+                            <span data-translate="core_thesis">${t('core_thesis')}</span>
+                        </h3>
+                        <p class="text-lg italic">"${t(cat.id + '_thesis')}"</p>
+                    </div>
+                    
+                    <!-- Key Insights -->
+                    <h3 class="font-bold text-xl mb-4 flex items-center gap-2">
+                        <span>ð</span>
+                        <span data-translate="key_insights">${t('key_insights')}</span>
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        ${[1,2,3,4,5].map(n => renderInsight(cat.id, n)).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML = html;
+    }
+
+    function renderFrameworks(container) {
+        let html = `
+            <div class="card bg-base-100 shadow-xl topic-card animate-fadeIn">
+                <div class="card-body">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="text-5xl">ð§ </div>
+                        <div>
+                            <h2 class="card-title text-2xl">${t('cat_frameworks')}</h2>
+                            <p class="text-base-content/60">${t('frameworks_desc')}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="divider"></div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        `;
+        
+        for (let i = 1; i <= 8; i++) {
+            const titleKey = `framework_${i}_title`;
+            const descKey = `framework_${i}_desc`;
+            if (t(titleKey) && t(titleKey) !== titleKey) {
+                html += `
+                    <div class="card bg-gradient-to-br from-indigo-500 to-purple-600 text-white">
+                        <div class="card-body">
+                            <h3 class="card-title text-lg">${i}. ${t(titleKey)}</h3>
+                            <p class="text-white/80 text-sm">${t(descKey)}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        html += `
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML = html;
+    }
+
+    // ===========================================
+    // EVENT HANDLERS
+    // ===========================================
+    window.toggleInsight = function(el) {
+        const content = el.querySelector('.collapse-content');
+        const arrow = el.querySelector('.insight-arrow');
+        if (content) {
+            content.classList.toggle('open');
+            arrow.classList.toggle('rotate-180');
+        }
+    };
+
+    document.querySelectorAll('.language-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.language-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentLang = btn.getAttribute('data-lang');
+            updateTranslations();
+            renderCategoryNav();
+            renderContent();
+        });
+    });
+
+    document.querySelectorAll('.detail-level').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentDetailLevel = btn.getAttribute('data-level');
+            renderContent();
+        });
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        // Simple search highlighting could be added here
+    });
+
+    // ===========================================
+    // INITIALIZATION
+    // ===========================================
+    function init() {
+        updateTranslations();
+        renderCategoryNav();
+        renderContent();
+    }
+
+    init();
+    </script>
+</body>
+</html>
